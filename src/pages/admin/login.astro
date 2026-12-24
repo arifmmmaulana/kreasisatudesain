@@ -1,62 +1,126 @@
 ---
 export const prerender = false;
+import '@/styles/global.css';
+import { verifySession } from '@/lib/auth';
+
+const token = Astro.cookies.get('session')?.value;
+const secret = Astro.locals.runtime?.env?.SESSION_SECRET;
+if (token && secret) {
+  const session = await verifySession(token, secret);
+  if (session) {
+    return Astro.redirect('/admin');
+  }
+}
 ---
 
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/webp" href="/images/branding/ksd-header-logo.webp" />
     <title>Login Admin — Kreasi Satu Desain</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <style>
-      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..800&display=swap');
-      body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #FAF8F5; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-      .login-card { background: white; border: 1px solid #e7e5e4; border-radius: 1rem; padding: 2.5rem; width: 100%; max-width: 400px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
-      h1 { font-size: 1.5rem; font-weight: 700; color: #1c1917; margin: 0 0 .25rem; }
-      p { font-size: .875rem; color: #78716c; margin: 0 0 1.5rem; }
-      label { display: block; font-size: .75rem; font-weight: 600; color: #44403c; margin-bottom: .375rem; text-transform: uppercase; letter-spacing: .05em; }
-      input { width: 100%; padding: .625rem .75rem; border: 1px solid #d6d3d1; border-radius: .5rem; font-size: .875rem; background: #fafaf9; box-sizing: border-box; }
-      input:focus { outline: none; border-color: #6B82A8; box-shadow: 0 0 0 2px rgba(107,130,168,.15); }
-      button { width: 100%; padding: .625rem; background: #6B82A8; color: white; border: none; border-radius: .5rem; font-size: .875rem; font-weight: 600; cursor: pointer; margin-top: 1rem; transition: background .15s; }
-      button:hover { background: #4A6380; }
-      .error { color: #dc2626; font-size: .8rem; margin-top: .5rem; display: none; }
-    </style>
   </head>
-  <body>
-    <div class="login-card">
-      <h1>Login Admin</h1>
-      <p>Masuk untuk mengelola portfolio</p>
-      <form id="login-form">
-        <div style="margin-bottom: 1rem">
-          <label for="username">Username</label>
-          <input id="username" name="username" type="text" required autocomplete="username" />
+  <body class="bg-brand-cream min-h-screen flex items-center justify-center p-4 antialiased">
+    <div class="bg-white border border-stone-200 rounded-2xl p-8 w-full max-w-md shadow-sm">
+      <div class="mb-6">
+        <p class="text-xs font-semibold uppercase tracking-widest text-brand mb-1">
+          Kreasi Satu Desain
+        </p>
+        <h1 class="text-2xl font-bold text-stone-900">Login Admin</h1>
+        <p class="text-sm text-stone-500 mt-1">Masuk untuk mengelola galeri portofolio</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
+            Username
+          </label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            required
+            autocomplete="username"
+            class="w-full rounded-lg border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm text-stone-900 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
+          />
         </div>
-        <div style="margin-bottom: .5rem">
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" required autocomplete="current-password" />
+        <div>
+          <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
+            Password
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            class="w-full rounded-lg border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm text-stone-900 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
+          />
         </div>
-        <div id="error" class="error"></div>
-        <button type="submit">Masuk</button>
+        <div
+          id="error"
+          class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+        ></div>
+        <button
+          id="submit-btn"
+          type="submit"
+          class="w-full rounded-lg bg-brand py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60 cursor-pointer transition-colors"
+        >
+          Masuk
+        </button>
       </form>
+
+      <div class="mt-6 text-center">
+        <a href="/" class="text-xs text-stone-400 hover:text-stone-600 transition-colors">
+          &larr; Kembali ke Website
+        </a>
+      </div>
     </div>
+
     <script>
-      document.getElementById('login-form').addEventListener('submit', async (e) => {
+      const form = document.getElementById('login-form') as HTMLFormElement | null;
+      const errEl = document.getElementById('error') as HTMLDivElement | null;
+      const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
+
+      form?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const err = document.getElementById('error');
-        err.style.display = 'none';
-        const username = document.getElementById('username').value;
-        const password = document.getElementById('password').value;
-        const res = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password }),
-        });
-        if (res.ok) {
-          window.location.href = '/admin';
-        } else {
-          const data = await res.json();
-          err.textContent = data.error || 'Login gagal';
-          err.style.display = 'block';
+        if (errEl) {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Memproses...';
+        }
+
+        const username = (document.getElementById('username') as HTMLInputElement).value;
+        const password = (document.getElementById('password') as HTMLInputElement).value;
+
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+          });
+          if (res.ok) {
+            window.location.href = '/admin';
+            return;
+          }
+          const data = await res.json().catch(() => ({}));
+          if (errEl) {
+            errEl.textContent = data.error || 'Login gagal';
+            errEl.classList.remove('hidden');
+          }
+        } catch {
+          if (errEl) {
+            errEl.textContent = 'Gagal terhubung ke server';
+            errEl.classList.remove('hidden');
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Masuk';
+          }
         }
       });
     </script>

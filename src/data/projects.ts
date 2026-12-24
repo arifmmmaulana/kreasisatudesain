@@ -1,7 +1,7 @@
 export interface Project {
   id: string;
   title: string;
-  category: "Rumah Tinggal" | "Komersial" | "Interior" | "Renovasi";
+  category: string;
   location: string;
   year: string;
   coverImage: string;

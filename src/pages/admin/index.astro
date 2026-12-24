@@ -2,22 +2,128 @@
 export const prerender = false;
 import AdminLayout from '@/layouts/AdminLayout.astro';
 import { getProjects } from '@/lib/db';
-const env = (Astro.locals as any).runtime?.env;
-const projects = env?.DB ? await getProjects(env.DB) : [];
-const categories = [...new Set(projects.map(p => p.category))];
+
+const db = Astro.locals.runtime?.env?.DB;
+const projects = db ? await getProjects(db) : [];
+const categories = [...new Set(projects.map((p) => p.category))];
+const totalGalleryImages = projects.reduce((sum, p) => sum + (p.gallery?.length ?? 0), 0);
 ---
 
 <AdminLayout title="Dashboard">
-  <h1>Dashboard</h1>
-  <div class="grid grid-2" style="max-width: 600px; margin-bottom: 2rem;">
-    <div class="stat-card">
-      <div class="number">{projects.length}</div>
-      <div class="label">Total Proyek</div>
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-stone-900">Dashboard</h1>
+      <p class="text-sm text-stone-500 mt-1">Ringkasan data portofolio di Cloudflare D1 & R2</p>
     </div>
-    <div class="stat-card">
-      <div class="number">{categories.length}</div>
-      <div class="label">Kategori</div>
+    <div class="flex flex-wrap items-center gap-3">
+      <a
+        href="/admin/projects/new"
+        class="inline-flex items-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark transition-colors"
+      >
+        + Tambah Proyek
+      </a>
+      <a
+        href="/admin/projects"
+        class="inline-flex items-center rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 transition-colors"
+      >
+        Kelola Projects
+      </a>
+      <a
+        href="/admin/media"
+        class="inline-flex items-center rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 transition-colors"
+      >
+        Hero &amp; Video
+      </a>
+      <a
+        href="/admin/storage"
+        class="inline-flex items-center rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 transition-colors"
+      >
+        Storage
+      </a>
     </div>
   </div>
-  <p style="color: #78716c;">Gunakan menu Projects untuk mengelola portfolio.</p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+    <div class="rounded-xl border border-stone-200 bg-white p-6 text-center">
+      <div class="text-4xl font-extrabold text-brand">{projects.length}</div>
+      <div class="text-xs font-medium uppercase tracking-wider text-stone-500 mt-1">Total Proyek</div>
+    </div>
+    <div class="rounded-xl border border-stone-200 bg-white p-6 text-center">
+      <div class="text-4xl font-extrabold text-brand">{categories.length}</div>
+      <div class="text-xs font-medium uppercase tracking-wider text-stone-500 mt-1">Kategori Aktif</div>
+    </div>
+    <div class="rounded-xl border border-stone-200 bg-white p-6 text-center">
+      <div class="text-4xl font-extrabold text-brand">{totalGalleryImages}</div>
+      <div class="text-xs font-medium uppercase tracking-wider text-stone-500 mt-1">Total Foto Galeri</div>
+    </div>
+  </div>
+
+  {projects.length === 0 ? (
+    <div class="rounded-xl border border-stone-200 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-semibold text-stone-900">Database D1 Masih Kosong</h2>
+        <p class="text-sm text-stone-500 mt-1">
+          Halaman utama saat ini menampilkan 9 proyek statis bawaan. Import ke D1 agar Anda dapat mengedit atau mengelola galeri fotonya dari admin panel.
+        </p>
+      </div>
+      <button
+        id="seed-btn"
+        type="button"
+        class="shrink-0 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60 cursor-pointer transition-colors"
+      >
+        Import 9 Proyek Bawaan
+      </button>
+    </div>
+  ) : (
+    <div class="rounded-xl border border-stone-200 bg-white p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-semibold text-stone-900">Proyek Terbaru</h2>
+        <a href="/admin/projects" class="text-xs font-semibold text-brand hover:text-brand-dark">
+          Lihat semua &rarr;
+        </a>
+      </div>
+      <div class="divide-y divide-stone-100">
+        {projects.slice(0, 5).map((p) => (
+          <div class="py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <img
+                src={p.cover_image}
+                alt={p.title}
+                class="w-14 h-10 rounded-md object-cover bg-stone-100 shrink-0 border border-stone-200"
+              />
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-stone-900 truncate">{p.title}</div>
+                <div class="text-xs text-stone-500 truncate">
+                  {p.category} &middot; {p.location} ({p.year}) &middot; {p.gallery.length} foto
+                </div>
+              </div>
+            </div>
+            <a
+              href={`/admin/projects/${p.id}/edit`}
+              class="shrink-0 rounded-lg bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-200 transition-colors"
+            >
+              Edit
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
 </AdminLayout>
+
+<script>
+  const seedBtn = document.getElementById('seed-btn') as HTMLButtonElement | null;
+  seedBtn?.addEventListener('click', async () => {
+    seedBtn.disabled = true;
+    seedBtn.textContent = 'Mengimport...';
+    try {
+      const res = await fetch('/api/projects/seed', { method: 'POST' });
+      if (!res.ok) throw new Error('Gagal mengimport data bawaan');
+      window.location.reload();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Gagal mengimport data');
+      seedBtn.disabled = false;
+      seedBtn.textContent = 'Import 9 Proyek Bawaan';
+    }
+  });
+</script>

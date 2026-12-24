@@ -5,15 +5,21 @@ import { MapPin, Calendar, ArrowUpRight, X, ChevronLeft, ChevronRight, Maximize2
 
 interface Props {
   projects: Project[];
+  categoryOrder?: string[];
 }
 
-export default function PortfolioSection({ projects }: Props) {
+export default function PortfolioSection({ projects, categoryOrder = [] }: Props) {
   const [activeCategory, setActiveCategory] = useState<string>("Semua");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [isZoomOpen, setIsZoomOpen] = useState<boolean>(false);
 
-  const categories = ["Semua", "Rumah Tinggal", "Interior", "Komersial"];
+  const presentCategories = new Set(projects.map((p) => p.category).filter(Boolean));
+  const orderedActive = [
+    ...categoryOrder.filter((name) => presentCategories.has(name)),
+    ...[...presentCategories].filter((name) => !categoryOrder.includes(name)),
+  ];
+  const categories = ["Semua", ...orderedActive];
 
   const filteredProjects =
     activeCategory === "Semua"
@@ -31,9 +37,9 @@ export default function PortfolioSection({ projects }: Props) {
           } else {
             setSelectedProject(null);
           }
-        } else if (e.key === "ArrowRight") {
+        } else if (e.key === "ArrowRight" && selectedProject.gallery.length > 0) {
           setActiveImageIndex((prev) => (prev + 1) % selectedProject.gallery.length);
-        } else if (e.key === "ArrowLeft") {
+        } else if (e.key === "ArrowLeft" && selectedProject.gallery.length > 0) {
           setActiveImageIndex((prev) =>
             prev === 0 ? selectedProject.gallery.length - 1 : prev - 1
           );
@@ -62,13 +68,13 @@ export default function PortfolioSection({ projects }: Props) {
 
   const nextImage = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (!selectedProject) return;
+    if (!selectedProject || selectedProject.gallery.length === 0) return;
     setActiveImageIndex((prev) => (prev + 1) % selectedProject.gallery.length);
   };
 
   const prevImage = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (!selectedProject) return;
+    if (!selectedProject || selectedProject.gallery.length === 0) return;
     setActiveImageIndex((prev) =>
       prev === 0 ? selectedProject.gallery.length - 1 : prev - 1
     );

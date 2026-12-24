@@ -9,6 +9,7 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  heroPoster?: string;
   currentPath?: string;
 }
 
@@ -16,6 +17,7 @@ const {
   title = `${companyData.name} | Jasa Desain Arsitektur & Konstruksi Bangunan`,
   description = `${companyData.tagline}. Layanan profesional desain arsitektur hunian & komersial, visualisasi 3D, serta pembangunan dan renovasi berkualitas di Bogor, Jabodetabek & seluruh Indonesia.`,
   ogImage = "/images/hero/section-1-web-rev@2x.webp",
+  heroPoster = "/images/hero/section-1-web-rev@2x.webp",
   currentPath = "/",
 } = Astro.props;
 
@@ -54,7 +56,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://kreasisa
     <link rel="preload" href="/fonts/plus-jakarta-sans-normal-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/dm-serif-display-normal-400.woff2" as="font" type="font/woff2" crossorigin />
     {/* Preload LCP poster (hero) */}
-    <link rel="preload" as="image" href="/images/hero/section-1-web-rev@2x.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href={heroPoster} fetchpriority="high" />
   </head>
   <body class="bg-[#FAF8F5] text-stone-900 antialiased min-h-screen flex flex-col selection:bg-brand-light selection:text-brand-dark">
     <Navbar currentPath={currentPath} />

@@ -11,7 +11,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if ((isAdminRoute && !isLoginPage) || (isApiRoute && !isLoginApi)) {
     const token = context.cookies.get('session')?.value;
-    const env = (context.locals as any).runtime?.env;
+    const env = context.locals.runtime?.env;
     const secret = env?.SESSION_SECRET;
 
     if (!token || !secret) {
@@ -26,7 +26,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
     const session = await verifySession(token, secret);
     if (!session) {
-      context.cookies.delete('session');
+      context.cookies.delete('session', { path: '/' });
       if (isApiRoute) {
         return new Response(JSON.stringify({ error: 'Unauthorized' }), {
           status: 401,
@@ -36,7 +36,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return context.redirect('/admin/login');
     }
 
-    (context.locals as any).admin = session;
+    context.locals.admin = session;
   }
 
   return next();

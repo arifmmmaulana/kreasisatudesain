@@ -1,5 +1,17 @@
 ---
-import { companyData } from "@/data/company";
+import { DEFAULT_SITE_MEDIA } from "@/lib/db";
+
+interface Props {
+  videoUrl?: string;
+  posterUrl?: string;
+}
+
+const {
+  videoUrl = DEFAULT_SITE_MEDIA.home_hero_video,
+  posterUrl = DEFAULT_SITE_MEDIA.home_hero_poster,
+} = Astro.props;
+
+const videoMime = videoUrl.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4";
 ---
 
 <section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-stone-900 text-white">
@@ -11,10 +23,10 @@ import { companyData } from "@/data/company";
       loop
       playsinline
       preload="metadata"
-      poster="/images/hero/section-1-web-rev@2x.webp"
+      poster={posterUrl}
       class="h-full w-full object-cover object-center"
     >
-      <source src="/videos/hero-video.mp4" type="video/mp4" />
+      <source src={videoUrl} type={videoMime} />
     </video>
     {/* Multi-layer overlay for cinematic depth */}
     <div class="absolute inset-0 bg-gradient-to-b from-stone-900/60 via-stone-900/40 to-stone-900/90"></div>

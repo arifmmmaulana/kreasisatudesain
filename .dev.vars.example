@@ -1,0 +1,6 @@
+# Local Cloudflare Workers development secrets (copy to .dev.vars; never commit .dev.vars)
+# Generate bcrypt hash:
+#   node -e "import('bcryptjs').then(b => b.hash('your-password', 10).then(console.log))"
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD_HASH=$2b$10$REPLACE_WITH_BCRYPT_HASH
+SESSION_SECRET=replace-with-long-random-secret-key
