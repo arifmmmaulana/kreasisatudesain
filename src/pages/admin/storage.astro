@@ -1,0 +1,16 @@
+---
+export const prerender = false;
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import StorageManager from '@/components/admin/StorageManager';
+---
+
+<AdminLayout title="Storage">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-stone-900">Manajemen Storage R2</h1>
+    <p class="text-sm text-stone-500 mt-1">
+      Pantau semua file media di Cloudflare R2, lihat status pemakaiannya di website, dan bersihkan media lama yang sudah tidak digunakan.
+    </p>
+  </div>
+
+  <StorageManager client:load />
+</AdminLayout>

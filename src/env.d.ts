@@ -36,14 +36,33 @@ interface R2GetOptions {
   range?: R2Range | Headers;
 }
 
-interface R2ObjectBody {
+interface R2Object {
   key: string;
   size: number;
   etag: string;
+  uploaded?: Date;
   httpMetadata?: R2HTTPMetadata;
   range?: R2Range;
+}
+
+interface R2ObjectBody extends R2Object {
   body: ReadableStream<Uint8Array>;
   arrayBuffer(): Promise<ArrayBuffer>;
+}
+
+interface R2ListOptions {
+  limit?: number;
+  prefix?: string;
+  cursor?: string;
+  delimiter?: string;
+  include?: Array<'httpMetadata' | 'customMetadata'>;
+}
+
+interface R2Objects {
+  objects: R2Object[];
+  truncated: boolean;
+  cursor?: string;
+  delimitedPrefixes?: string[];
 }
 
 interface R2PutOptions {
@@ -53,7 +72,8 @@ interface R2PutOptions {
 
 interface R2Bucket {
   get(key: string, options?: R2GetOptions): Promise<R2ObjectBody | null>;
-  head?(key: string): Promise<Omit<R2ObjectBody, 'body' | 'arrayBuffer'> | null>;
+  head?(key: string): Promise<R2Object | null>;
+  list(options?: R2ListOptions): Promise<R2Objects>;
   put(
     key: string,
     value: ReadableStream | ArrayBuffer | ArrayBufferView | string | Blob | null,

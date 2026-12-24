@@ -8,14 +8,18 @@ import PortfolioSection from "@/components/home/PortfolioSection";
 import WhyUsSection from "@/components/home/WhyUsSection.astro";
 import HomeCta from "@/components/home/HomeCta.astro";
 import { companyData } from "@/data/company";
-import { getProjects, getSiteMediaSettings } from "@/lib/db";
+import { getCategories, getProjects, getSiteMediaSettings } from "@/lib/db";
 import { projectsData as fallbackProjects } from "@/data/projects";
 
 const title = `${companyData.name} | Jasa Desain Arsitektur & Konstruksi Bangunan`;
 const description = `${companyData.tagline}. Wujudkan hunian dan bangunan impian Anda dengan layanan profesional desain arsitektur, visualisasi 3D, serta konstruksi berkualitas. Hubungi WhatsApp: 0821-1256-0657.`;
 
 const env = Astro.locals.runtime?.env;
-const siteMedia = await getSiteMediaSettings(env?.DB);
+const [siteMedia, dbCategories] = await Promise.all([
+  getSiteMediaSettings(env?.DB),
+  getCategories(env?.DB),
+]);
+const categoryOrder = dbCategories.map((c) => c.name);
 let projects = fallbackProjects;
 if (env?.DB) {
   try {
@@ -26,7 +30,7 @@ if (env?.DB) {
         return {
           id: p.id,
           title: p.title,
-          category: p.category as (typeof fallbackProjects)[number]["category"],
+          category: p.category,
           location: p.location,
           year: p.year,
           coverImage: p.cover_image,
@@ -63,7 +67,7 @@ if (env?.DB) {
   <ServicesSection />
 
   {/* 3. Showcase Galeri Portofolio */}
-  <PortfolioSection client:visible projects={projects} />
+  <PortfolioSection client:visible projects={projects} categoryOrder={categoryOrder} />
 
   {/* 4. Kenapa Memilih Kami */}
   <WhyUsSection />
