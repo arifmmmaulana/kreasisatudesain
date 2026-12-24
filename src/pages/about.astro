@@ -1,18 +1,30 @@
 ---
+export const prerender = false;
+
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import AboutHero from "@/components/about/AboutHero.astro";
 import VisionMission from "@/components/about/VisionMission.astro";
 import LocationContact from "@/components/about/LocationContact.astro";
 import SocialLinks from "@/components/about/SocialLinks.astro";
 import { companyData } from "@/data/company";
+import { getSiteMediaSettings } from "@/lib/db";
 
 const title = `About Us | ${companyData.name}`;
 const description = `Tentang Kreasi Satu Desain, visi, 5 misi, alamat studio di Cibubur Country Bogor, serta kontak dan kanal resmi kami. #BuildHarmoniSpace.`;
+
+const env = Astro.locals.runtime?.env;
+const siteMedia = await getSiteMediaSettings(env?.DB);
 ---
 
-<BaseLayout title={title} description={description} currentPath="/about">
+<BaseLayout
+  title={title}
+  description={description}
+  heroPoster={siteMedia.about_hero_poster}
+  ogImage={siteMedia.about_hero_poster}
+  currentPath="/about"
+>
   {/* 1. About Profile & Story */}
-  <AboutHero />
+  <AboutHero videoUrl={siteMedia.about_hero_video} posterUrl={siteMedia.about_hero_poster} />
 
   {/* 2. Visi & Misi */}
   <VisionMission />

@@ -8,35 +8,56 @@ import PortfolioSection from "@/components/home/PortfolioSection";
 import WhyUsSection from "@/components/home/WhyUsSection.astro";
 import HomeCta from "@/components/home/HomeCta.astro";
 import { companyData } from "@/data/company";
-import { getProjects } from "@/lib/db";
+import { getProjects, getSiteMediaSettings } from "@/lib/db";
 import { projectsData as fallbackProjects } from "@/data/projects";
 
 const title = `${companyData.name} | Jasa Desain Arsitektur & Konstruksi Bangunan`;
 const description = `${companyData.tagline}. Wujudkan hunian dan bangunan impian Anda dengan layanan profesional desain arsitektur, visualisasi 3D, serta konstruksi berkualitas. Hubungi WhatsApp: 0821-1256-0657.`;
 
-const env = (Astro.locals as any).runtime?.env;
+const env = Astro.locals.runtime?.env;
+const siteMedia = await getSiteMediaSettings(env?.DB);
 let projects = fallbackProjects;
 if (env?.DB) {
-  const dbProjects = await getProjects(env.DB);
-  if (dbProjects.length > 0) {
-    projects = dbProjects.map((p: any) => ({
-      id: p.id,
-      title: p.title,
-      category: p.category,
-      location: p.location,
-      year: p.year,
-      coverImage: p.cover_image,
-      gallery: (p.gallery ?? []).map((g: any) => g.image_url),
-      description: p.description,
-      highlights: (() => { try { return JSON.parse(p.highlights); } catch { return []; } })(),
-    }));
+  try {
+    const dbProjects = await getProjects(env.DB);
+    if (dbProjects.length > 0) {
+      projects = dbProjects.map((p) => {
+        const galleryUrls = (p.gallery ?? []).map((g) => g.image_url).filter(Boolean);
+        return {
+          id: p.id,
+          title: p.title,
+          category: p.category as (typeof fallbackProjects)[number]["category"],
+          location: p.location,
+          year: p.year,
+          coverImage: p.cover_image,
+          gallery: galleryUrls.length > 0 ? galleryUrls : [p.cover_image],
+          description: p.description,
+          highlights: (() => {
+            try {
+              const parsed = JSON.parse(p.highlights);
+              return Array.isArray(parsed) ? parsed : [];
+            } catch {
+              return [];
+            }
+          })(),
+        };
+      });
+    }
+  } catch (err) {
+    console.error("Failed to fetch projects from D1, falling back to static data:", err);
   }
 }
 ---
 
-<BaseLayout title={title} description={description} currentPath="/">
+<BaseLayout
+  title={title}
+  description={description}
+  heroPoster={siteMedia.home_hero_poster}
+  ogImage={siteMedia.home_hero_poster}
+  currentPath="/"
+>
   {/* 1. Hero Section */}
-  <Hero />
+  <Hero videoUrl={siteMedia.home_hero_video} posterUrl={siteMedia.home_hero_poster} />
 
   {/* 2. Layanan Kami */}
   <ServicesSection />

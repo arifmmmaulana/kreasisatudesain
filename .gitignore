@@ -14,6 +14,10 @@ node_modules/
 .env.development
 .env.local
 .env.*.local
+.dev.vars
+
+# Wrangler local state
+.wrangler/
 
 # OS / Editor files
 .DS_Store

@@ -13,7 +13,10 @@ export default function PortfolioSection({ projects }: Props) {
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [isZoomOpen, setIsZoomOpen] = useState<boolean>(false);
 
-  const categories = ["Semua", "Rumah Tinggal", "Interior", "Komersial"];
+  const baseCategories = ["Semua", "Rumah Tinggal", "Interior", "Komersial"];
+  const categories = projects.some((p) => p.category === "Renovasi")
+    ? [...baseCategories, "Renovasi"]
+    : baseCategories;
 
   const filteredProjects =
     activeCategory === "Semua"
@@ -31,9 +34,9 @@ export default function PortfolioSection({ projects }: Props) {
           } else {
             setSelectedProject(null);
           }
-        } else if (e.key === "ArrowRight") {
+        } else if (e.key === "ArrowRight" && selectedProject.gallery.length > 0) {
           setActiveImageIndex((prev) => (prev + 1) % selectedProject.gallery.length);
-        } else if (e.key === "ArrowLeft") {
+        } else if (e.key === "ArrowLeft" && selectedProject.gallery.length > 0) {
           setActiveImageIndex((prev) =>
             prev === 0 ? selectedProject.gallery.length - 1 : prev - 1
           );
@@ -62,13 +65,13 @@ export default function PortfolioSection({ projects }: Props) {
 
   const nextImage = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (!selectedProject) return;
+    if (!selectedProject || selectedProject.gallery.length === 0) return;
     setActiveImageIndex((prev) => (prev + 1) % selectedProject.gallery.length);
   };
 
   const prevImage = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (!selectedProject) return;
+    if (!selectedProject || selectedProject.gallery.length === 0) return;
     setActiveImageIndex((prev) =>
       prev === 0 ? selectedProject.gallery.length - 1 : prev - 1
     );

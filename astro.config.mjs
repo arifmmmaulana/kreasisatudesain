@@ -11,6 +11,11 @@ export default defineConfig({
   adapter: cloudflare(),
   integrations: [react()],
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    server: {
+      watch: {
+        ignored: ['**/.wrangler/**'],
+      },
+    },
   }
 });
